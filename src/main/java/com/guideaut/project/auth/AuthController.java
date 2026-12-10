@@ -10,9 +10,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication; // <--- FALTAVA ISSO
 import org.springframework.security.core.context.SecurityContextHolder; // <--- FALTAVA ISSO
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
@@ -31,7 +33,7 @@ public class AuthController {
 
     @Operation(summary = "Login (gera access e refresh)")
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(
+    public ResponseEntity<?> login(
             @RequestBody AuthRequest req,
             HttpServletRequest r
     ) {
@@ -64,7 +66,13 @@ public class AuthController {
                     ),
                     AuditSeverity.ERROR
             );
-            throw ex;
+            HttpStatus status = ex instanceof ResponseStatusException rse
+                    ? HttpStatus.valueOf(rse.getStatusCode().value())
+                    : HttpStatus.UNAUTHORIZED;
+            Map<String, Object> body = new java.util.HashMap<>();
+            body.put("error", status.getReasonPhrase());
+            body.put("message", ex.getMessage());
+            return ResponseEntity.status(status).body(body);
         }
     }
 

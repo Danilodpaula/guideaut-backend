@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.HashMap;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -52,6 +54,14 @@ public class ProfileController {
         this.users = users;
         this.avatarService = avatarService;
         this.auditService = auditService;
+    }
+
+    private Map<String, Object> profileAuditDetails(com.guideaut.project.identity.Usuario u) {
+        Map<String, Object> detalhes = new HashMap<>();
+        detalhes.put("userId", u.getId());
+        detalhes.put("displayName", u.getDisplayName());
+        detalhes.put("bioLength", u.getBio() != null ? u.getBio().length() : 0);
+        return detalhes;
     }
 
     // =========================
@@ -134,11 +144,7 @@ public class ProfileController {
                 "PROFILE_UPDATED",
                 u.getEmail(),
                 request,
-                Map.of(
-                        "userId", u.getId(),
-                        "displayName", u.getDisplayName(),
-                        "bioLength", u.getBio() != null ? u.getBio().length() : 0
-                ),
+                profileAuditDetails(u),
                 AuditSeverity.INFO
         );
 

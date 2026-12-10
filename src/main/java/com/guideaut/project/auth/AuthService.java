@@ -29,7 +29,6 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
-@Transactional
 public class AuthService {
 
     private final UsuarioRepo usuarios;

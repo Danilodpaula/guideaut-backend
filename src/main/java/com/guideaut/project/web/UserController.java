@@ -93,11 +93,18 @@ public class UserController {
         // ------------------------------------------------------------
         @Operation(summary = "Criar usuário (público)")
         @PostMapping("/users")
-        public ResponseEntity<UserResponse> create(
+        public ResponseEntity<?> create(
                         @Valid @RequestBody CreateUserRequest req,
                         HttpServletRequest request) {
+                if (req.password().length() < 6 || req.password().length() > 100) {
+                        return ResponseEntity.badRequest().body(java.util.Map.of(
+                                        "error", "Bad Request",
+                                        "message", "senha deve ter entre 6 e 100 caracteres"));
+                }
                 if (users.findByEmail(req.email()).isPresent()) {
-                        throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
+                        return ResponseEntity.status(HttpStatus.CONFLICT).body(java.util.Map.of(
+                                        "error", "Conflict",
+                                        "message", "E-mail já cadastrado"));
                 }
 
                 var userRole = roles.findByNome("USER").orElseGet(() -> {
