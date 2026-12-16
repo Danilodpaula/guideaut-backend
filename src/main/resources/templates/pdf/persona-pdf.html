@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="${name}"></title>
+  <style>
+    body {
+      font-family: sans-serif;
+      font-size: 11pt;
+      color: #1c1e26;
+      margin: 36px 40px;
+      line-height: 1.5;
+    }
+    h1 {
+      font-size: 20pt;
+      color: #0c4a6e;
+      margin: 0 0 2px;
+    }
+    .meta {
+      margin: 0 0 14px;
+      color: #333;
+    }
+    .sep {
+      padding: 0 6px;
+      color: #888;
+    }
+    section {
+      margin-top: 14px;
+    }
+    h2 {
+      font-size: 13pt;
+      color: #0c4a6e;
+      border-bottom: 1.5pt solid #0369a1;
+      padding-bottom: 2px;
+      margin: 12px 0 6px;
+    }
+    p {
+      margin: 4px 0;
+    }
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    li {
+      margin: 2px 0;
+      word-wrap: break-word;
+    }
+    .empty {
+      color: #666;
+      font-style: italic;
+    }
+    .about {
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1 th:text="${name}"></h1>
+  <p class="meta">
+    <strong th:text="${t['age']} + ': '"></strong><span th:text="${age}"></span>
+    <span class="sep">·</span>
+    <strong th:text="${t['gender']} + ': '"></strong><span th:text="${gender}"></span>
+  </p>
+
+  <section>
+    <h2 th:text="${t['general']}"></h2>
+    <p>
+      <strong th:text="${t['language']} + ': '"></strong>
+      <span th:text="${language}"></span>
+    </p>
+    <p>
+      <strong th:text="${t['supportLevel']} + ': '"></strong>
+      <span th:text="${supportLevel}"></span>
+    </p>
+  </section>
+
+  <!-- Modelo 1: seções em tópicos, espelhando a visão web -->
+  <th:block th:if="${model1}">
+    <section th:each="sec : ${sections}">
+      <h2 th:text="${sec.title}"></h2>
+      <ul th:unless="${sec.items.isEmpty()}">
+        <li th:each="item : ${sec.items}" th:text="${item}"></li>
+      </ul>
+      <p class="empty" th:if="${sec.items.isEmpty()}" th:text="${t['empty']}"></p>
+    </section>
+  </th:block>
+
+  <!-- Modelo 2: história em "Sobre" -->
+  <th:block th:unless="${model1}">
+    <section>
+      <h2 th:text="${t['about']}"></h2>
+      <p class="about" th:text="${about}"></p>
+    </section>
+  </th:block>
+</body>
+</html>

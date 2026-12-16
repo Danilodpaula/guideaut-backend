@@ -33,13 +33,22 @@ public class PersonaService {
 
     @Transactional(readOnly = true)
     public FindPersonaDto findOne(UUID id, Authentication auth) {
+        return findOwnedPersona(id, auth).toDto();
+    }
+
+    /**
+     * Recupera a persona pertencente ao usuário autenticado. Reutilizada pela
+     * geração de PDF, que precisa da entidade completa (e não do DTO).
+     */
+    @Transactional(readOnly = true)
+    public Persona findOwnedPersona(UUID id, Authentication auth) {
         Usuario usuario = findUsuario(auth.getName());
         Persona persona = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Persona não encontrada!"));
         if (!persona.getUsuario().getEmail().equals(usuario.getEmail())) {
             throw new AccessDeniedException("Esse persona não pertence ao usuário!");
         }
-        return persona.toDto();
+        return persona;
     }
 
     @Transactional(readOnly = true)
@@ -69,12 +78,7 @@ public class PersonaService {
     }
 
     public void remove(UUID id, Authentication auth) {
-        Usuario usuario = findUsuario(auth.getName());
-        Persona persona = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Persona não encontrada!"));
-        if (!persona.getUsuario().getEmail().equals(usuario.getEmail())) {
-            throw new AccessDeniedException("Esse mapa de empatia não pertence ao usuário!");
-        }
+        Persona persona = findOwnedPersona(id, auth);
         repository.delete(persona);
     }
 }
